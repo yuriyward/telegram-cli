@@ -20,7 +20,7 @@ How does the CLI keep an agent from sending messages or reactions the account ow
 
 ## Outcome
 
-`messages send` and `messages react` refuse to run without `--user-confirmed`. The flag is the agent's statement that the owner approved these exact texts or emoji for this recipient in the current conversation; reads, exports, drafts and requests to reply never imply it.
+`messages send` and `messages react` refuse to run without `--user-confirmed`. The flag is the agent's statement that the owner approved these exact texts, local file paths or emoji for this recipient in the current conversation; reads, exports, drafts and requests to reply never imply it.
 
 ## Alternatives
 

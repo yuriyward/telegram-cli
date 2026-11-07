@@ -185,6 +185,8 @@ test.each([
   { command: ["messages", "send"], flag: "--user-confirmed" },
   { command: ["messages", "send"], flag: "explicitly approved" },
   { command: ["messages", "send"], flag: "- for stdin" },
+  { command: ["messages", "send"], flag: "--file <path>" },
+  { command: ["messages", "send"], flag: "file paths" },
   { command: ["messages", "react"], flag: "--emoji" },
   { command: ["messages", "react"], flag: "explicitly approved" },
 ])("agent command help works offline: %j", async ({ command, flag }) => {
@@ -344,4 +346,63 @@ test("up to three reactions pass validation before opening the account", async (
   ]);
   expect(result.exitCode).toBe(1);
   expect(failure.parse(JSON.parse(result.stderr)).code).toBe("CONFIG_REQUIRED");
+});
+
+test("file-only and repeated file flags pass validation before opening the account", async () => {
+  const result = await invoke([
+    "messages",
+    "send",
+    "--chat",
+    "2",
+    "--file",
+    "src/send.ts",
+    "--file",
+    "src/commands.ts",
+    "--user-confirmed",
+  ]);
+  expect(result.exitCode).toBe(1);
+  expect(failure.parse(JSON.parse(result.stderr)).code).toBe("CONFIG_REQUIRED");
+});
+
+test("files still require explicit confirmation", async () => {
+  const result = await invoke([
+    "messages",
+    "send",
+    "--chat",
+    "2",
+    "--file",
+    "src/send.ts",
+  ]);
+  expect(result.exitCode).toBe(2);
+  expect(failure.parse(JSON.parse(result.stderr)).code).toBe(
+    "commander.missingMandatoryOptionValue"
+  );
+});
+
+test("combined bubble and file cap is checked before opening the account", async () => {
+  const files = Array.from({ length: 10 }, () => [
+    "--file",
+    "src/send.ts",
+  ]).flat();
+  const result = await invoke([...send, ...files, "--user-confirmed"], "Text");
+  expect(result.exitCode).toBe(2);
+  expect(failure.parse(JSON.parse(result.stderr)).code).toBe(
+    "INVALID_ARGUMENT"
+  );
+});
+
+test("invalid files are checked before opening the account", async () => {
+  const result = await invoke([
+    "messages",
+    "send",
+    "--chat",
+    "2",
+    "--file",
+    "src",
+    "--user-confirmed",
+  ]);
+  expect(result.exitCode).toBe(2);
+  expect(failure.parse(JSON.parse(result.stderr)).code).toBe(
+    "INVALID_ARGUMENT"
+  );
 });

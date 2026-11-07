@@ -16,7 +16,7 @@ import { getDraft, saveDraft } from "./drafts.ts";
 import { CliError } from "./errors.ts";
 import { messageContext, readMessages } from "./messages.ts";
 import { setReactions } from "./react.ts";
-import { sendMessages, splitBubbles } from "./send.ts";
+import { sendMessages, splitBubbles, validateSend } from "./send.ts";
 
 interface CommandsContext {
   run: <T>(operation: (client: TelegramClient) => Promise<T>) => Promise<void>;
@@ -370,46 +370,54 @@ export const registerSendCommand = (
   messages
     .command("send")
     .description(
-      "Send plain-text messages as the user; a line containing only --- separates bubbles, sent in order. IRREVERSIBLE: run only after the user explicitly approved these exact texts and recipient; reading, analysis or drafting requests never authorize sending."
+      "Send text bubbles then files as documents (original filenames, no recompression); 1–10 total items; a line containing only --- separates bubbles, sent in order. IRREVERSIBLE: run only after the user explicitly approved these exact texts, file paths and recipient; reading, analysis or drafting requests never authorize sending."
     )
     .requiredOption(
       "--chat <reference>",
       "Marked ID, @username, me, or exact saved alias"
     )
-    .requiredOption(
+    .option(
       "--text-file <path>",
       "UTF-8 plain text file, or - for stdin (quoted heredoc); 1–10 bubbles split on --- lines, all validated before sending"
     )
+    .option(
+      "--file <path>",
+      "Local document smaller than 2 GB; repeat for multiple files, sent in order after text bubbles; at least --text-file or --file is required",
+      (file: string, files: string[] | undefined) => [...(files ?? []), file]
+    )
     .requiredOption(
       "--user-confirmed",
-      "Required acknowledgement that the user explicitly approved sending these texts to this chat"
+      "Required acknowledgement that the user explicitly approved sending these texts and file paths to this chat"
     )
     .option(
       "--reply-to <id>",
-      "First bubble replies to this message in the same chat; fails without sending if it is missing"
+      "First item replies to this message in the same chat; fails without sending if it is missing"
     )
     .option("--clear-draft", "Also clear the chat's Telegram draft")
-    .action(async (input: Record<string, string | boolean>) => {
+    .action(async (input: Record<string, string | boolean | string[]>) => {
       const options = z
         .object({
           chat: z.string().min(1),
           clearDraft: z.boolean().default(false),
+          file: z.array(z.string().min(1)).default([]),
           replyTo: messageId.optional(),
-          textFile: z.string().min(1),
+          textFile: z.string().min(1).optional(),
           userConfirmed: z.literal(true),
         })
         .parse(input);
       const texts = z
         .array(messageBody)
-        .min(1)
         .max(10)
         .parse(
-          splitBubbles(
-            options.textFile === "-"
-              ? await Bun.stdin.text()
-              : await readFile(options.textFile, "utf-8")
-          )
+          options.textFile === undefined
+            ? []
+            : splitBubbles(
+                options.textFile === "-"
+                  ? await Bun.stdin.text()
+                  : await readFile(options.textFile, "utf-8")
+              )
         );
+      await validateSend(texts, options.file);
       await context.run(
         async (client) =>
           await sendMessages(
@@ -417,7 +425,8 @@ export const registerSendCommand = (
             await resolveReference(client, context.directory(), options.chat),
             texts,
             options.replyTo,
-            options.clearDraft
+            options.clearDraft,
+            options.file
           )
       );
     });

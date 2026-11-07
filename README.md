@@ -22,6 +22,21 @@ bun src/cli.ts chats list --kind person --unread --all
 bun src/cli.ts messages export --chat @example --since 7d --format markdown
 ```
 
+### Sending approved files
+
+After the user explicitly approves the exact texts, local file paths and recipient in the current conversation:
+
+```bash
+bun src/cli.ts messages send --chat @example --file exports/example.zip --user-confirmed
+bun src/cli.ts messages send --chat @example --text-file .tmp/message.txt --file exports/example.zip --file exports/notes.txt --user-confirmed
+```
+
+At least one of `--text-file <path|->` or `--file <path>` is required. Text bubbles (split on whole `---` lines) are sent first, then documents in `--file` order. Files keep their original filenames and are sent without recompression, including images. There is a shared limit of 10 bubbles and files per call. Every bubble and file is validated before sending: paths must exist and be regular, readable files smaller than 2 GB (2³¹ bytes). Keep approved files unchanged until the command finishes.
+
+`--reply-to <id>` applies to the first item, including a document in a file-only send; a missing parent fails without sending. `--clear-draft` also empties the Telegram compose box. Results list each sent item with its message ID. On failure, sending stops and the error's `sent` list records delivered text and files. Check the chat before resending only the rest, since a timed-out send may also have arrived.
+
+`--user-confirmed` is mandatory for file-only sends too. Reading, exporting, analyzing or drafting never authorizes sending files.
+
 Agent instructions: `AGENTS.md`. Product intent: `PRODUCT.md`. Decisions: `knowledge/`.
 
 ## Develop

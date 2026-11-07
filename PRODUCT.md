@@ -11,6 +11,6 @@
 
 ## Never
 
-- **N1** Send a message or set a reaction without `--user-confirmed`, which the agent passes only after the owner approved those exact texts or emoji for that recipient (ADR-0001).
+- **N1** Send a message or set a reaction without `--user-confirmed`, which the agent passes only after the owner approved those exact texts, file paths or emoji for that recipient (ADR-0001).
 - **N2** Commit credentials, session data, exports or message-derived fixtures; tests and examples use synthetic identities.
 - **N3** Pick a recipient by fuzzy display-name matching; references are marked ids, `@usernames`, `me` or exact aliases.
