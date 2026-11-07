@@ -174,7 +174,7 @@ test("text bubbles precede documents, preserving file order and original names",
     [
       2,
       {
-        file: path.resolve(archive),
+        file: `file:${path.resolve(archive)}`,
         fileName: "example.zip",
         type: "document",
       },
@@ -182,7 +182,11 @@ test("text bubbles precede documents, preserving file order and original names",
     ],
     [
       2,
-      { file: path.resolve(image), fileName: "example.png", type: "document" },
+      {
+        file: `file:${path.resolve(image)}`,
+        fileName: "example.png",
+        type: "document",
+      },
       { clearDraft: true },
     ],
   ]);

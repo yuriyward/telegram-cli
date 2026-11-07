@@ -74,7 +74,8 @@ export const sendMessages = async (
     ...texts.map<SendItem>((text) => ({ kind: "text", text })),
     ...files.map<SendItem>((file) => ({
       kind: "file",
-      media: InputMedia.document(path.resolve(file), {
+      // mtcute reads a bare string as a file ID; local paths need the file: prefix.
+      media: InputMedia.document(`file:${path.resolve(file)}`, {
         fileName: path.basename(file),
       }),
     })),
