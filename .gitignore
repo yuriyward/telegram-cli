@@ -13,3 +13,4 @@ exports/
 *.log
 .DS_Store
 !bun.lock
+state/
