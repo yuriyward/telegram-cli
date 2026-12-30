@@ -42,4 +42,5 @@ How does the CLI keep an agent from sending messages or reactions the account ow
 
 ## Evidence
 
-- reported: commit 867eab4 (2026-09-24) added `messages send` behind `--user-confirmed`; commit 81678f7 added `messages react` behind the same flag.
+- Commit `85665d3` (2026-09-24) added the `--user-confirmed` requirement to `messages send`.
+- Commit `c985464` (2026-09-24) added the `--user-confirmed` requirement to `messages react`.

@@ -12,7 +12,7 @@ cp .env.example .env   # fill TELEGRAM_API_ID and TELEGRAM_API_HASH from https:/
 bun src/cli.ts auth login --interactive --qr
 ```
 
-The session is stored in `~/.local/state/telegram-cli` (change it with `--session-dir`).
+The default session directory is `$XDG_STATE_HOME/telegram-cli` when `XDG_STATE_HOME` is set and `~/.local/state/telegram-cli` otherwise. Use `--session-dir` to override it.
 
 ## Use
 
