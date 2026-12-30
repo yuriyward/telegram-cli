@@ -12,12 +12,16 @@ import { version } from "../package.json";
 import { aliasesByPeer, resolveReference } from "./aliases.ts";
 import {
   registerAliasCommands,
-  registerDownloadCommand,
   registerDraftCommands,
+} from "./commands/account.ts";
+import {
+  registerDownloadCommand,
   registerMessageCommands,
+} from "./commands/history.ts";
+import {
   registerReactCommand,
   registerSendCommand,
-} from "./commands.ts";
+} from "./commands/outbound.ts";
 import { dateRange, historyOffset } from "./dates.ts";
 import { PhotoDownloads } from "./downloads.ts";
 import { errorDetails } from "./errors.ts";

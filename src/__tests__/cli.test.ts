@@ -4,7 +4,7 @@ import path from "node:path";
 import { Command } from "commander";
 import { z } from "zod";
 
-import { registerMessageCommands } from "../commands.ts";
+import { registerMessageCommands } from "../commands/history.ts";
 
 const failure = z.object({
   code: z.string(),
@@ -357,7 +357,7 @@ test("file-only and repeated file flags pass validation before opening the accou
     "--file",
     "src/send.ts",
     "--file",
-    "src/commands.ts",
+    "src/commands/history.ts",
     "--user-confirmed",
   ]);
   expect(result.exitCode).toBe(1);
